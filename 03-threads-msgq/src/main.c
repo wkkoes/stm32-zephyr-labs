@@ -48,10 +48,20 @@ static struct app_stats shared_stats = {
     .timestamp_ms = 0
 };
 
-const char *app_event_type_str[] = {
-    [EV_BUTTON_PRESSED] = "BUTTON_PRESSED",
-    [EV_BUTTON_RELEASED] = "BUTTON_RELEASED"
-};
+
+static const char *event_type_to_str(enum app_event_type type)
+{
+    switch(type)
+    {
+        case EV_BUTTON_PRESSED:
+            return "BUTTON_PRESSED";
+        
+        case EV_BUTTON_RELEASED:
+            return "BUTTON_RELEASED";
+
+    }
+    return "UNKNOWN";
+}
 
 
 K_MSGQ_DEFINE(app_msgq, sizeof(struct app_event), 10, 8);
@@ -109,7 +119,7 @@ static void led_thread_function(void *p1, void *p2, void *p3)
 
                 k_mutex_lock(&stats_mutex, K_FOREVER);
                 shared_stats.type = EV_BUTTON_PRESSED;
-                shared_stats.timestamp_ms = k_uptime_get();
+                shared_stats.timestamp_ms = ev.timestamp_ms;
                 k_mutex_unlock(&stats_mutex);
             }
 
@@ -120,7 +130,7 @@ static void led_thread_function(void *p1, void *p2, void *p3)
 
                 k_mutex_lock(&stats_mutex, K_FOREVER);
                 shared_stats.type = EV_BUTTON_RELEASED;
-                shared_stats.timestamp_ms = k_uptime_get();
+                shared_stats.timestamp_ms = ev.timestamp_ms;
                 k_mutex_unlock(&stats_mutex);
             }
         }
@@ -143,11 +153,11 @@ static void monitor_thread_function(void *p1, void *p2, void *p3)
 
         k_mutex_lock(&stats_mutex, K_FOREVER);
         
-        shared_stats = 
+        snapshot = shared_stats;
 
         k_mutex_unlock(&stats_mutex);
 
-        LOG_INF("Current State: %s at @ %lld ms", );
+        LOG_INF("Current State: %s at @ %lld ms", event_type_to_str(snapshot.type), snapshot.timestamp_ms);
     }
 
 }
