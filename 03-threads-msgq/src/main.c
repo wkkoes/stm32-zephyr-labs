@@ -14,6 +14,9 @@
 #define LED_THREAD_STACK 1024
 #define LED_THREAD_PRIORITY 5
 
+#define MONITOR_THREAD_STACK 1024
+#define MONITOR_THREAD_PRIORITY 6
+
 
 static const struct gpio_dt_spec led0 = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
 static const struct gpio_dt_spec button = GPIO_DT_SPEC_GET(BUTTON_NODE, gpios);
@@ -23,6 +26,7 @@ static struct k_work_delayable button_work;
 
 LOG_MODULE_REGISTER(app, LOG_LEVEL_INF);
 
+K_MUTEX_DEFINE(stats_mutex);
 
 enum app_event_type{
     EV_BUTTON_PRESSED,
@@ -33,6 +37,22 @@ struct app_event {
     enum app_event_type type;
     int64_t timestamp_ms;
 };
+
+struct app_stats {
+    enum app_event_type type;
+    int64_t timestamp_ms;
+};
+
+static struct app_stats shared_stats = {
+    .type = EV_BUTTON_RELEASED, 
+    .timestamp_ms = 0
+};
+
+const char *app_event_type_str[] = {
+    [EV_BUTTON_PRESSED] = "BUTTON_PRESSED",
+    [EV_BUTTON_RELEASED] = "BUTTON_RELEASED"
+};
+
 
 K_MSGQ_DEFINE(app_msgq, sizeof(struct app_event), 10, 8);
 
@@ -86,12 +106,22 @@ static void led_thread_function(void *p1, void *p2, void *p3)
             {
                 gpio_pin_set_dt(&led0, 1);
                 LOG_INF("Button pressed at @ %lld ms", ev.timestamp_ms);
+
+                k_mutex_lock(&stats_mutex, K_FOREVER);
+                shared_stats.type = EV_BUTTON_PRESSED;
+                shared_stats.timestamp_ms = k_uptime_get();
+                k_mutex_unlock(&stats_mutex);
             }
 
             else if(ev.type == EV_BUTTON_RELEASED)
             {
                 gpio_pin_set_dt(&led0, 0);
                 LOG_INF("Button released at @ %lld ms", ev.timestamp_ms);
+
+                k_mutex_lock(&stats_mutex, K_FOREVER);
+                shared_stats.type = EV_BUTTON_RELEASED;
+                shared_stats.timestamp_ms = k_uptime_get();
+                k_mutex_unlock(&stats_mutex);
             }
         }
     }
@@ -99,10 +129,35 @@ static void led_thread_function(void *p1, void *p2, void *p3)
 K_THREAD_DEFINE(led_thread, LED_THREAD_STACK, led_thread_function, NULL, NULL, NULL, LED_THREAD_PRIORITY, 0, 0);
 
 
+static void monitor_thread_function(void *p1, void *p2, void *p3)
+{
+    ARG_UNUSED(p1);
+    ARG_UNUSED(p2);
+    ARG_UNUSED(p3);
+
+    while(1)
+    {
+        k_msleep(2000);
+
+        struct app_stats snapshot;
+
+        k_mutex_lock(&stats_mutex, K_FOREVER);
+        
+        shared_stats = 
+
+        k_mutex_unlock(&stats_mutex);
+
+        LOG_INF("Current State: %s at @ %lld ms", );
+    }
+
+}
+K_THREAD_DEFINE(monitor_thread, MONITOR_THREAD_STACK, monitor_thread_function, NULL, NULL, NULL, MONITOR_THREAD_PRIORITY, 0, 0);
+
+
 void button_isr(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins)
 {
     ARG_UNUSED(port);
-    ARG_UNUSED(cb);
+    ARG_UNUSED(cb); 
     ARG_UNUSED(pins);
 
     k_work_reschedule(&button_work, K_MSEC(DEBOUNCE_TIME_MS));
