@@ -38,7 +38,7 @@ monitor_thread (prio 6) ──► Zephyr Logging (every 2000 ms)
 Tested with Zephyr RTOS using Devicetree aliases `led0` and `sw0`.
 
 ```bash
-west build -b <nucleo_board_target>
+west build -b nucleo_l476rg
 west flash
 ```
 
