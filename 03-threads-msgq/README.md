@@ -56,9 +56,4 @@ west flash
 
 Captured with a logic analyzer (Saleae Logic 2) on `PA5` (`LED`) and `PC13` (`BTN`). The trace verifies the 50 ms debounce delay (`k_work_delayable`) and full mode cycling (`LED_FAST` → `LED_OFF` → `LED_ON` → `LED_SLOW` → `LED_FAST` → `LED_OFF`).
 
-![Logic analyzer capture showing 50 ms debounce and LED mode transitions](## Hardware Verification
-
-Captured with a logic analyzer (Saleae Logic 2) on `PA5` (`LED`) and `PC13` (`BTN`). The trace verifies the 50 ms debounce delay (`k_work_delayable`) and full mode cycling (`LED_FAST` → `LED_OFF` → `LED_ON` → `LED_SLOW` → `LED_FAST` → `LED_OFF`).
-
 ![Logic analyzer capture showing 50 ms debounce and LED mode transitions](docs/logic-capture.png)
-)
