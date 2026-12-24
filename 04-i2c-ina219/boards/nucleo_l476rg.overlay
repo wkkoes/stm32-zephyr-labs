@@ -5,13 +5,13 @@
     clock-frequency = <I2C_BITRATE_STANDARD>;
 
     ina219: ina219@40 {
-        compatible = "ti, ina219";
+        compatible = "ti,ina219";
         reg = <0x40>;
-        brng = <0>;
-        pg = <3>;
-        sadc = <3>;
-        badc = <3>;
-        shunt-milliohm = <100>;
-        lsb-microamp = <100>;
+        brng = <0>;              /* zakres szyny 16 V */
+        pg = <3>;                /* zakres na shuncie 320 mV */
+        sadc = <3>;              /* 12-bit ADC dla shunta */
+        badc = <3>;              /* 12-bit ADC dla szyny */
+        shunt-milliohm = <100>;  /* R100 = 100 mOhm */
+        lsb-microamp = <100>;    /* rozdzielczość 100 uA */
     };
 };
