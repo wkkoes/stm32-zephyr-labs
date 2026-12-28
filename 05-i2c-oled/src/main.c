@@ -7,7 +7,8 @@
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/sys/printk.h>
 
-#define TIME_INTERVAL_MS 50
+
+#define TIME_INTERVAL_MS 250
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
@@ -25,8 +26,8 @@ int main(void)
 
     if(!device_is_ready(ssd1306))
     {
-    LOG_ERR("OLED device not ready");
-    return -1;
+        LOG_ERR("OLED device not ready");
+        return -1;
     }
 
     int ret = cfb_framebuffer_init(ssd1306);
@@ -42,6 +43,7 @@ int main(void)
 
     cfb_print(ssd1306, "OLED+ina219", 0, 16);
     cfb_framebuffer_finalize(ssd1306);
+    k_msleep(2000);
 
     while(1)
     {
@@ -60,10 +62,28 @@ int main(void)
         sensor_channel_get(ina219, SENSOR_CHAN_VOLTAGE, &voltage);
         sensor_channel_get(ina219, SENSOR_CHAN_CURRENT, &current);
         sensor_channel_get(ina219, SENSOR_CHAN_POWER, &power);
+    
 
         double v = sensor_value_to_double(&voltage);             //[V]
         double m_a = sensor_value_to_double(&current) * 1000;    //[mA]
         double w = sensor_value_to_double(&power);               //[W]
+
+        char voltage_buff[16];
+        char current_buff[16];
+        char power_buff[16];
+
+        snprintk(voltage_buff, sizeof(voltage_buff), "V: %6.2f V", v);
+        snprintk(current_buff, sizeof(current_buff), "I: %6.2f mA", m_a);
+        snprintk(power_buff,   sizeof(power_buff),   "P: %6.2f W", w);
+
+        cfb_framebuffer_clear(ssd1306, false);
+        
+        cfb_print(ssd1306, voltage_buff, 0, 0);
+        cfb_print(ssd1306, current_buff, 0, 16);
+        cfb_print(ssd1306, power_buff, 0, 32);
+        
+        cfb_framebuffer_finalize(ssd1306);
+
 
         printk("\rV: %6.3f V | I: %7.2f mA | P: %6.3f W\033[K", v, m_a, w);
         k_msleep(TIME_INTERVAL_MS);
