@@ -30,4 +30,16 @@
 		com-invdir;
 		prechargep = <0x22>;
 	};
+
+    ina219: ina219@40 {
+        compatible = "ti,ina219";
+        reg = <0x40>;
+        brng = <0>;              
+        pg = <3>;              
+        sadc = <3>;              
+        badc = <3>;              
+        shunt-milliohm = <100>;  
+        lsb-microamp = <100>;    
+    };
+    
 };
