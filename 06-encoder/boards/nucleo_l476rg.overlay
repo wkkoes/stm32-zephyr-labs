@@ -1,5 +1,6 @@
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
+
 / {
 	qdec: qdec {
 		compatible = "gpio-qdec";
@@ -20,4 +21,13 @@
 			zephyr,code = <INPUT_KEY_ENTER>;
 		};
 	};
+
+    longpress {
+          input = <&enc_keys>;
+          compatible = "zephyr,input-longpress";
+          input-codes = <INPUT_KEY_ENTER>;
+          short-codes = <INPUT_KEY_1>;
+          long-codes = <INPUT_KEY_2>;
+          long-delay-ms = <1000>;
+  };
 };
