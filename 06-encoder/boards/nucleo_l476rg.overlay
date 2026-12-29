@@ -1,0 +1,23 @@
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+	qdec: qdec {
+		compatible = "gpio-qdec";
+		gpios = <&gpiob 4 GPIO_PULL_UP>,
+			<&gpiob 5 GPIO_PULL_UP>;
+		steps-per-period = <4>;
+		zephyr,axis = <INPUT_REL_WHEEL>;
+		sample-time-us = <2000>;
+		idle-timeout-ms = <200>;
+	};
+
+	enc_keys: enc_keys {
+		compatible = "gpio-keys";
+		debounce-interval-ms = <30>;
+
+		enc_btn: enc_btn {
+			gpios = <&gpioa 10 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			zephyr,code = <INPUT_KEY_ENTER>;
+		};
+	};
+};
