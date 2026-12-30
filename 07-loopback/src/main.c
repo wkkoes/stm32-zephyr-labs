@@ -45,7 +45,7 @@ int main(void)
 
     while(1)
     { 
-        struct can_frame tx_frame = { .id = 0x123, .dlc = 2, .flags = 0, .data = {0xAA, counter}};
+        struct can_frame tx_frame = { .id = (counter % 2 == 0) ? 0x123 : 0x777, .dlc = 2, .flags = 0, .data = {0xAA, counter}};
 
         int ret = can_send(can_dev, &tx_frame, K_MSEC(100), NULL, NULL);
         if(ret != 0)
